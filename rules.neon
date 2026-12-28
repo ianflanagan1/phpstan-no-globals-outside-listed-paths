@@ -1,0 +1,30 @@
+parametersSchema:
+    noGlobalsOutsideListedPaths: structure([
+        # Where global state is allowed, such as tests/*: fnmatch() patterns from the working
+        # directory, in which * matches a / too
+        paths: listOf(string())
+    ])
+
+parameters:
+    noGlobalsOutsideListedPaths:
+        paths: []
+
+services:
+    noGlobalsOutsideListedPathsPaths:
+        class: IanFlanagan\PhpstanRules\NoGlobalsOutsideListedPaths\ListedPaths
+        arguments:
+            workingDirectory: %currentWorkingDirectory%
+            paths: %noGlobalsOutsideListedPaths.paths%
+        autowired: false
+    -
+        class: IanFlanagan\PhpstanRules\NoGlobalsOutsideListedPaths\NoGlobalKeywordRule
+        arguments:
+            allowed: @noGlobalsOutsideListedPathsPaths
+        tags:
+            - phpstan.rules.rule
+    -
+        class: IanFlanagan\PhpstanRules\NoGlobalsOutsideListedPaths\NoGlobalsArrayRule
+        arguments:
+            allowed: @noGlobalsOutsideListedPathsPaths
+        tags:
+            - phpstan.rules.rule
